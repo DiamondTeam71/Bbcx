@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Betting Hub</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri','Poppins',sans-serif; font-weight: bold; }
+body { background: url("bazi.jpg") no-repeat center center fixed; background-size: cover; min-height: 100vh; }
+header { background: red; padding: 20px; font-size: 26px; text-align: center; border-top: 4px solid black; border-bottom: 4px solid black; color: white; }
+header i { color: aqua; font-size: 36px; margin-right: 10px; }
+.hisab h2 i { color: gold; font-size: 28px; }
+.footer-left p i { color: yellow; border: 3px solid black; border-radius: 50%; font-size: 26px; }
+.footer-left h2 i { color: aqua; font-size: 56px; }
+.span-all { color: gold; }
+marquee { background: yellow; border-bottom: 4px solid black; padding: 15px; font-weight: bold; }
+.main-content { background: white; padding: 25px; margin: 20px; border-radius: 26px; border: 4px solid black; text-align: center; }
+.hisab h2 { background: black; padding: 25px; color: white; margin: 20px; border-radius: 26px; border: 4px solid red; text-align: center; }
+.main-head { background: red; color: white; padding: 15px; border: 4px solid black; border-radius: 18px; margin-bottom: 20px; }
+.main-pass { background: aqua; padding: 15px; border: 4px solid black; border-radius: 18px; margin-top: 10px; }
+.game-section { margin: 20px; background: yellow; padding: 15px; border-radius: 26px; border: 4px solid black; }
+.game-section h3 { font-size: 28px; margin-bottom: 20px; color: #fff; text-align: center; font-weight: bold; background: red; border-radius: 15px; border: 4px solid black; margin-left: 20px; margin-right: 20px; margin-top: 10px; }
+.game-types { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.game-card { background: white; border: 4px solid black; border-radius: 23px; width: 130px; text-align: center; cursor: pointer; transition: transform 0.2s; overflow: hidden; }
+.game-card:hover { transform: scale(1.05); }
+.card-image { height: 80px; background-size: cover; background-position: center; }
+.card-text { height: 35px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 18px; color: black; border-top: 3px solid black; background: #f5f5f5; }
+footer { background: red; padding: 40px 20px; color: white; font-weight: bold; border-top: 5px solid black; }
+.footer-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.footer-left h2 { font-size: 36px; margin-bottom: 10px; }
+.footer-left p { font-size: 18px; color: #f5f5f5; }
+.footer-left span { color: gold; }
+.footer-right a { color: white; font-size: 22px; margin-left: 20px; transition: transform 0.3s, color 0.3s; }
+.footer-right a:hover { color: gold; transform: scale(1.3); }
+@media(max-width:768px){ .footer-container { flex-direction: column; text-align: center; gap: 20px; } .footer-right a { margin-left: 10px; margin-right: 10px; } }
+.footer-right i { background: white; padding: 10px; color: black; border-radius: 12px; border: 3px solid black; }
+.slider-container { position: relative; margin: 20px auto; overflow: hidden; }
+.slider-track { display: flex; transition: transform 0.5s ease-in-out; }
+.slide { min-width: 90%; margin: 0 5%; }
+.slide img { width: 100%; height: 170px; border-radius: 25px; border: 4px solid black; display: block; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: transform 0.3s; }
+.slider-dots { text-align: center; margin-top: 10px; }
+.slider-dots .dot { display: inline-block; width: 12px; height: 12px; background: #bbb; border-radius: 50%; margin: 0 5px; cursor: pointer; transition: background 0.3s; }
+.slider-dots .dot.active { background: red; }
+.contact-menu { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+.contact-btn { width: 80px; height: 80px; background: red; border-radius: 50%; border: 4px solid black; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: transform 0.3s, background 0.3s; }
+.contact-btn img { width: 50%; height: 50%; object-fit: contain; }
+.contact-btn:hover { transform: scale(1.1); background: gold; }
+.contact-options { position: absolute; bottom: 100px; right: 0; display: flex; flex-direction: column; gap: 15px; opacity: 0; visibility: hidden; transition: all 0.3s; }
+.contact-options .option { width: 50px; height: 50px; background: red; color: white; border-radius: 50%; border: 3px solid black; display: flex; justify-content: center; align-items: center; text-decoration: none; font-size: 20px; transition: transform 0.3s, background 0.3s; }
+.contact-options .option:hover { background: gold; color: black; transform: scale(1.2); }
+.contact-menu.active .contact-options { opacity: 1; visibility: visible; }
+
+/* Fullscreen overlay for pop-up blocking */
+#overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 28px;
+  font-weight: bold;
+  z-index: 9999;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+<header><i class="fas fa-dice"></i>Betting <span class="span-all">Hub</span></header>
+
+<marquee><i class="fas fa-cash-register"></i> প্রতি ডিপোজিটে ৫% ক্যাশ ব্যাক! এছাড়াও প্রতিদিন লগইন বোনাস হিসেবে থাকছে ১০০ টাকা জেতার সম্ভাবনা!</marquee>
+
+<div class="slider-container">
+  <div class="slider-track">
+    <div class="slide"><img src="https://i.ibb.co/1ZG5bRn/card-betting.png" alt="Image 1"></div>
+    <div class="slide"><img src="https://i.ibb.co/1ZG5bRn/card-betting.png" alt="Image 2"></div>
+    <div class="slide"><img src="https://i.ibb.co/1ZG5bRn/card-betting.png" alt="Image 3"></div>
+    <div class="slide"><img src="https://i.ibb.co/1ZG5bRn/card-betting.png" alt="Image 4"></div>
+  </div>
+  <div class="slider-dots">
+    <span class="dot active"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+  </div>
+</div>
+
+<div class="hisab">
+ <h2 id="pHisab"><i class="fas fa-coins"></i> User দের মোট জমা Wait...</h2>
+</div>
+
+<div class="main-content">
+  <h2 class="main-head"><i class="fas fa-dice"></i> Betting <span class="span-all">Hub</span> এর পক্ষ থেকে কিছু কথা!</h2>
+  <p class="main-pass"><i class="fas fa-star-of-david"></i> Betting Hub-এ আপনি পাবেন সেরা গেমিং অভিজ্ঞতা, নিরাপদ বেটিং, এবং প্রতিদিন বোনাস!</p>
+</div>
+
+<div class="game-section">
+  <h3><i class="fas fa-gamepad"></i> Game List's</h3>
+  <div class="game-types">
+    <div class="game-card">
+      <div class="card-image" style="background-image: url('https://i.ibb.co/2k7K1Mf/rock-paper-scissors.png');"></div>
+      <div class="card-text">R.P.S.!</div>
+    </div>
+    <div class="game-card">
+      <div class="card-image" style="background-image: url('https://i.ibb.co/LR6TcXr/color-game.png');"></div>
+      <div class="card-text">Colour!</div>
+    </div>
+    <div class="game-card">
+      <div class="card-image" style="background-image: url('https://i.ibb.co/1ZG5bRn/card-betting.png');"></div>
+      <div class="card-text">Cards!</div>
+    </div>
+    <div class="game-card">
+      <div class="card-image" style="background-image: url('https://i.ibb.co/1ZG5bRn/card-betting.png');"></div>
+      <div class="card-text">Aviator!</div>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay for pop-up -->
+<div id="overlay">আপনাকে আগে লগইন করতে হবে!<br>৩ সেকেন্ড অপেক্ষা করুন...</div>
+
+<div class="contact-menu">
+  <img class="contact-btn" src="https://i.ibb.co/3pQx7RQ/contact-icon.png" alt="Contact" />
+  <div class="contact-options">
+    <a href="mailto:support@example.com" class="option" title="Email"><i class="fas fa-envelope"></i></a>
+    <a href="tel:+880123456789" class="option" title="Call"><i class="fas fa-phone"></i></a>
+    <a href="https://wa.me/880123456789" class="option" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    <a href="#" class="option" title="Chat"><i class="fas fa-comments"></i></a>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-container">
+    <div class="footer-left">
+      <h2><i class="fas fa-solid fa-dice"></i> Betting <span class="span-all">Hub</span></h2>
+      <p><i class="fas fa-copyright"></i> 2025 All Rights Reserved | Designed by <span>Dark Developer</span></p>
+    </div>
+    <div class="footer-right">
+      <a href="#"><i class="fab fa-facebook-f"></i></a>
+      <a href="#"><i class="fab fa-twitter"></i></a>
+      <a href="#"><i class="fab fa-instagram"></i></a>
+      <a href="#"><i class="fab fa-youtube"></i></a>
+    </div>
+  </div>
+</footer>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script>
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyAtqi7D6Pn6JOdrscG1gBbpaB2R3PA_3Fk",
+  authDomain: "srabonprogrammer-98739.firebaseapp.com",
+  databaseURL: "https://srabonprogrammer-98739-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "srabonprogrammer-98739",
+  storageBucket: "srabonprogrammer-98739.appspot.com",
+  messagingSenderId: "213761619015",
+  appId: "1:213761619015:web:YOUR_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+const auth = firebase.auth();
+
+// ব্যালেন্স রিয়েলটাইম লোড
+const balanceEl = document.getElementById("pHisab");
+const userId = "user123"; // ডেমো ইউজার আইডি, লগইন ইউজারের সাথে ডাইনামিক করবে
+
+database.ref('users/' + userId + '/balance').on('value', snapshot => {
+  const balance = snapshot.val();
+  balanceEl.innerHTML = `<i class="fas fa-coins"></i> ${balance !== null ? balance : 0} ৳`;
+});
+
+// স্লাইডার কোড
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.dot');
+let currentIndex = 0;
+
+function showSlide(index){
+  const track = document.querySelector('.slider-track');
+  track.style.transform = `translateX(-${index * 100}%)`;
+  dots.forEach(dot => dot.classList.remove('active'));
+  dots[index].classList.add('active');
+  currentIndex = index;
+}
+
+let slideInterval = setInterval(() => { 
+  let nextIndex = (currentIndex + 1) % slides.length; 
+  showSlide(nextIndex);
+}, 2000);
+
+dots.forEach((dot, idx)=>{
+  dot.addEventListener('click', ()=>{
+    showSlide(idx);
+    clearInterval(slideInterval);
+    slideInterval = setInterval(()=>{let nextIndex=(currentIndex+1)%slides.length; showSlide(nextIndex);}, 2000);
+  });
+});
+
+// কার্ড ক্লিক হ্যান্ডলার
+const overlay = document.getElementById('overlay');
+document.querySelectorAll('.game-card').forEach(card=>{
+  card.addEventListener('click', ()=>{
+    const gameName = card.querySelector('.card-text').innerText.trim();
+    const targetFile = gameName.replace(/[! ]/g,'') + ".html";
+    
+    const user = auth.currentUser;
+    if(user){
+      alert(`স্বাগত ${user.email}! গেম শুরু হচ্ছে...`);
+      window.location.href = targetFile;
+    } else {
+      // স্ক্রিন ব্লক + পপআপ
+      overlay.style.display = "flex";
+      setTimeout(()=>{
+        overlay.style.display = "none";
+        window.location.href = "UserLogin.html";
+      }, 3000);
+    }
+  });
+});
+
+// Contact menu
+const contactMenu = document.querySelector('.contact-menu');
+const contactBtn = document.querySelector('.contact-btn');
+contactBtn.addEventListener('click', ()=> contactMenu.classList.toggle('active'));
+
+</script>
+</body>
+</html>

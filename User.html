@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Balance Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri','Poppins',sans-serif;font-weight:bold}
+body{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;background:linear-gradient(135deg,#ff9966,#ff5e62);padding:20px}
+.container{width:420px;background:#fff;padding:25px;margin:10px;border:4px solid black;border-radius:23px;box-shadow:0 8px 20px rgba(0,0,0,.2);overflow-y:auto;max-height:90vh;text-align:center}
+h2{text-align:center;margin-bottom:15px;color:#333;background:yellow;padding:5px;border-radius:15px;border:4px solid black}
+.profile-info{margin-bottom:15px;display:flex;align-items:center;justify-content:space-between;border:3px solid black;padding:10px;border-radius:17px;background:#f9f9f9;font-size:16px;transition:.3s;overflow-wrap:anywhere}
+.profile-info:hover{background:#ffe5e0;transform:translateX(4px)}
+.profile-info i{font-size:18px;color:#ff5e62;cursor:pointer;margin-left:5px}
+.button-group{display:flex;gap:10px;margin-top:10px}
+.button-group button{flex:1;padding:12px;font-size:15px;border-radius:17px;border:none;cursor:pointer;transition:.3s}
+.button-group button.deposit-btn{background:linear-gradient(135deg,red,blue);color:#fff}
+.button-group button.withdraw-btn{background:linear-gradient(135deg,#f7971e,#ffd200);color:#333}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);display:none;justify-content:center;align-items:center;z-index:1000}
+.modal-content{background:#fff;padding:20px;border-radius:21px;width:400px;max-width:90%;position:relative;border:4px solid black;text-align:left}
+.modal-content h3{text-align:center;margin-bottom:10px;color:#333;background:yellow;padding:3px;border-radius:15px;border:4px solid black}
+.close-btn{position:absolute;top:10px;right:15px;font-size:18px;color:#333;cursor:pointer}
+.modal-content input{width:100%;padding:10px;border:3px solid black;border-radius:17px;margin-bottom:10px;font-size:14px}
+.modal-content button{padding:10px;width:100%;border-radius:17px;border:none;margin-top:5px;cursor:pointer;font-weight:bold}
+.modal-content button.deposit-action{background:linear-gradient(135deg,#1dd1a1,#10ac84);color:#fff}
+.modal-content button.withdraw-action{background:linear-gradient(135deg,#ff6b6b,#ff4757);color:#fff}
+.copy-btn{background:#f1c40f;color:#000;padding:5px 10px;border-radius:10px;border:none;cursor:pointer;font-weight:bold;margin-top:5px}
+.transaction-table{margin-top:20px;width:100%;border-collapse:collapse;font-size:14px}
+.transaction-table th, .transaction-table td{border:2px solid black;padding:6px;text-align:center}
+.transaction-table th{background:#ffe066}
+</style>
+</head>
+<body>
+<div class="container">
+<h2><i class="fas fa-wallet"></i> Balance Dashboard</h2>
+
+<div class="profile-info">
+<span>Balance:</span>
+<span id="pBalance">0 TK</span>
+<i class="fas fa-eye" title="Show/Hide Balance" onclick="toggleBalance(this)"></i>
+</div>
+
+<div class="profile-info">
+<i class="fa fa-phone"></i>
+<span id="pPhone">Loading...</span>
+<i class="fas fa-copy" title="Copy Number" onclick="copyNumber()"></i>
+</div>
+
+<div class="button-group">
+<button class="deposit-btn" onclick="openDepositModal()"><i class="fas fa-plus"></i> Deposit</button>
+<button class="withdraw-btn" onclick="openWithdrawModal()"><i class="fas fa-minus"></i> Withdraw</button>
+</div>
+
+<div style="margin-top:15px;text-align:center;">
+    <button class="deposit-btn" onclick="openTransactionModal()"><i class="fas fa-list"></i> View Transactions</button>
+</div>
+
+<!-- Deposit Modal -->
+<div class="modal" id="depositModal">
+<div class="modal-content">
+<span class="close-btn" onclick="closeDepositModal()">&times;</span>
+<h3><i class="fas fa-plus-circle"></i> Deposit</h3>
+<input type="text" id="depositPhone" disabled>
+<input type="number" id="depositAmount" placeholder="Amount 200-25000">
+<input type="text" id="trxId" placeholder="Trx ID">
+<button class="deposit-action" onclick="submitDeposit()"><i class="fas fa-paper-plane"></i> Submit</button>
+<button class="copy-btn" onclick="copyDepositNumber()"><i class="fas fa-copy"></i> Copy Number</button>
+</div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="modal" id="withdrawModal">
+<div class="modal-content">
+<span class="close-btn" onclick="closeWithdrawModal()">&times;</span>
+<h3><i class="fas fa-minus-circle"></i> Withdraw</h3>
+<input type="text" id="withdrawPhone" placeholder="Enter your Bkash number">
+<input type="number" id="withdrawAmount" placeholder="Amount 1000-25000">
+<button class="withdraw-action" onclick="submitWithdraw()"><i class="fas fa-paper-plane"></i> Submit</button>
+<button class="copy-btn" onclick="copyWithdrawNumber()"><i class="fas fa-copy"></i> Copy Number</button>
+<a href="https://t.me/Red_Chilii_bot/app?startapp=7115822283">baal</a>
+</div>
+</div>
+
+<!-- Transaction Modal -->
+<div class="modal" id="transactionModal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeTransactionModal()">&times;</span>
+    <h3><i class="fas fa-exchange-alt"></i> Transaction History</h3>
+    <table class="transaction-table" id="trxModalTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Status</th>
+          <th>Phone/Trx</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+const firebaseConfig={
+    apiKey:"AIzaSyAtqi7D6Pn6JOdrscG1gBbpaB2R3PA_3Fk",
+    authDomain:"srabonprogrammer-98739.firebaseapp.com",
+    databaseURL:"https://srabonprogrammer-98739-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId:"srabonprogrammer-98739",
+    storageBucket:"srabonprogrammer-98739.appspot.com",
+    messagingSenderId:"213761619015",
+    appId:"1:213761619015:web:YOUR_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+
+auth.onAuthStateChanged(user=>{
+    if(!user){ window.location.href="UserLogin.html"; return; }
+    db.ref("users/"+user.uid).once("value").then(snap=>{
+        let d = snap.val()||{};
+        document.getElementById("pBalance").innerText = (d.MainBalance||0)+" TK";
+        document.getElementById("pPhone").innerText = d.phone||"Not Set";
+        document.getElementById("depositPhone").value = "Admin Bkash: 017XXXXXXXX";
+        document.getElementById("withdrawPhone").value = d.phone||"";
+    });
+});
+
+function toggleBalance(icon){
+    let balanceSpan=document.getElementById("pBalance");
+    if(icon.classList.contains("fa-eye")){
+        balanceSpan.innerText="**** TK";
+        icon.classList.replace("fa-eye","fa-eye-slash");
+    }else{
+        auth.onAuthStateChanged(user=>{
+            if(user){
+                db.ref("users/"+user.uid+"/MainBalance").once("value").then(snap=>{
+                    balanceSpan.innerText=(snap.val()||0)+" TK";
+                });
+            }
+        });
+        icon.classList.replace("fa-eye-slash","fa-eye");
+    }
+}
+
+function copyNumber(){navigator.clipboard.writeText(document.getElementById("pPhone").innerText);alert("Copied!")}
+function copyDepositNumber(){navigator.clipboard.writeText(document.getElementById("depositPhone").value);alert("Copied!")}
+function copyWithdrawNumber(){navigator.clipboard.writeText(document.getElementById("withdrawPhone").value);alert("Copied!")}
+
+function openDepositModal(){document.getElementById("depositModal").style.display="flex"}
+function closeDepositModal(){document.getElementById("depositModal").style.display="none"}
+function openWithdrawModal(){document.getElementById("withdrawModal").style.display="flex"}
+function closeWithdrawModal(){document.getElementById("withdrawModal").style.display="none"}
+function openTransactionModal(){document.getElementById("transactionModal").style.display="flex"; loadTransactionModal();}
+function closeTransactionModal(){document.getElementById("transactionModal").style.display="none"}
+
+async function submitDeposit(){
+    const amt=parseInt(document.getElementById("depositAmount").value);
+    const trx=document.getElementById("trxId").value.trim();
+    if(!amt||amt<200||amt>25000){alert("Amount must be 200-25000");return;}
+    if(!trx){alert("Enter Trx ID");return;}
+    const user=auth.currentUser;
+    const trxRef = db.ref("Transactions").push();
+    await trxRef.set({
+        uid:user.uid,
+        type:"Deposit",
+        amount:amt,
+        phone:document.getElementById("depositPhone").value,
+        trxId:trx,
+        status:"Pending",
+        timestamp:Date.now()
+    });
+    await db.ref("admin/DepositRequests").child(trxRef.key).set({
+        uid:user.uid,
+        amount:amt,
+        trxId:trx,
+        status:"Pending",
+        timestamp:Date.now()
+    });
+    alert("Deposit request sent. Wait for admin approval");
+    closeDepositModal();
+    document.getElementById("depositAmount").value="";
+    document.getElementById("trxId").value="";
+}
+
+async function submitWithdraw(){
+    const amt=parseInt(document.getElementById("withdrawAmount").value);
+    const phone=document.getElementById("withdrawPhone").value.trim();
+    if(!amt||amt<1000||amt>25000){alert("Amount must be 1000-25000");return;}
+    if(!phone){alert("Enter your Bkash number");return;}
+    const user=auth.currentUser;
+    const userRef = db.ref("users/"+user.uid);
+    const snap = await userRef.once("value");
+    const balance = snap.val().MainBalance || 0;
+    if(amt>balance){alert("Insufficient balance");return;}
+    await userRef.update({ MainBalance: balance - amt });
+    const trxRef = db.ref("Transactions").push();
+    await trxRef.set({
+        uid:user.uid,
+        type:"Withdraw",
+        amount:amt,
+        phone:phone,
+        status:"Pending",
+        timestamp:Date.now()
+    });
+    await db.ref("admin/WithdrawRequests").child(trxRef.key).set({
+        uid:user.uid,
+        amount:amt,
+        phone:phone,
+        status:"Pending",
+        timestamp:Date.now()
+    });
+    alert("Withdraw request sent. Wait for admin approval");
+    closeWithdrawModal();
+    document.getElementById("withdrawAmount").value="";
+}
+
+function loadTransactionModal(){
+    const tbody = document.querySelector("#trxModalTable tbody");
+    tbody.innerHTML="";
+    const user = auth.currentUser;
+    if(!user) return;
+    db.ref("Transactions").orderByChild("uid").equalTo(user.uid).once("value").then(snap=>{
+        const data = snap.val()||{};
+        Object.values(data).sort((a,b)=>b.timestamp-a.timestamp).forEach(trx=>{
+            const tr = document.createElement("tr");
+            const date = new Date(trx.timestamp).toLocaleString();
+            tr.innerHTML=`<td>${date}</td>
+                          <td>${trx.type}</td>
+                          <td>${trx.amount} TK</td>
+                          <td>${trx.status}</td>
+                          <td>${trx.phone||trx.trxId||''}</td>`;
+            tbody.appendChild(tr);
+        });
+    });
+}
+
+setInterval(()=>{
+    auth.onAuthStateChanged(user=>{
+        if(user){
+            db.ref("users/"+user.uid+"/MainBalance").once("value").then(snap=>{
+                document.getElementById("pBalance").innerText=(snap.val()||0)+" TK";
+            });
+        }
+    })
+},2000);
+</script>
+</body>
+</html>

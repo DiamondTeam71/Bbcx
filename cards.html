@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>3×3 Slot Cards — Free Spins & Jackpot</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri','Poppins',sans-serif; font-weight: bold; }
+body { background: url("bazi.jpg") no-repeat center center fixed; background-size: cover; min-height: 100vh; }
+header { background: red; padding: 20px; font-size: 26px; text-align: center; border-top: 4px solid black; border-bottom: 4px solid black; color: white; }
+header i{color:aqua;margin-right:8px}
+.game-wrap{max-width:920px;margin:18px auto;padding:18px;border-radius:20px;background:rgba(255,255,255,0.95);border:4px solid #000; margin: 20px;}.top-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.info{font-size:18px;padding:10px;border:3px solid #000;border-radius:12px;background:#fff}
+.balance{font-size:20px}
+.controls{display:flex;gap:12px;align-items:center}
+.bet-input{width:140px;padding:8px 10px;font-size:18px;border:3px solid #000;border-radius:10px;text-align:center}
+.spin-btn{background:red;color:#fff;padding:12px 20px;border-radius:14px;border:4px solid #000;font-size:18px;cursor:pointer}
+.spin-btn[disabled]{opacity:0.5;cursor:not-allowed}
+.turbo-btn{background:aqua;color:#000;padding:12px 20px;border-radius:14px;border:4px solid #000;font-size:18px;cursor:pointer}
+.turbo-btn.active{background:gold;color:#000;font-weight:bold}
+.slot-area{margin-top:18px;text-align:center}
+.slot-grid{display:grid;grid-template-columns:repeat(3,120px);gap:14px;justify-content:center}
+.slot-card{width:120px;height:140px;background:#fff;border:4px solid #000;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 6px 10px rgba(0,0,0,0.15);transform-style:preserve-3d;backface-visibility:hidden;transition:0.3s}
+.msg{margin-top:14px;padding:12px;border-radius:12px;border:3px solid #000;background:#f5f5f5;font-size:16px}
+.log-box{margin-top:12px;padding:12px;height:120px;overflow-y:auto;background:#fdf6e3;border:3px solid #000;border-radius:12px;font-size:14px}
+@keyframes spinY {0%{transform:rotateX(0)}50%{transform:rotateX(180deg)}100%{transform:rotateX(360deg)}}
+.spinning{animation:spinY .35s linear infinite}
+.highlight{background:linear-gradient(90deg,#fffae6,#fff3f3);border-color:gold;transform:scale(1.1)}
+.confetti{position:fixed;width:10px;height:10px;background:gold;top:0;left:50%;opacity:0.8;z-index:9999;border-radius:50%;pointer-events:none;animation:fall 2s linear forwards}
+@keyframes fall{0%{transform:translateY(0) rotate(0deg);}100%{transform:translateY(600px) rotate(360deg);}}
+@media(max-width:640px){.slot-grid{grid-template-columns:repeat(3,90px)}.slot-card{width:90px;height:110px;font-size:32px}.bet-input{width:110px}}
+</style>
+</head>
+<body>
+<header><i class="fas fa-dice"></i> ৩×৩ Slot Cards — Free Spins & Jackpot</header>
+<div class="game-wrap">
+  <div class="top-row">
+    <div class="info balance">💰 ব্যালেন্স: <span id="balance">0</span> টাকা</div>
+    <div class="info">🎯 বেট (১০ - ১০,০০০): <input id="betAmount" class="bet-input" type="number" value="10" min="10" max="10000" /></div>
+    <div class="info">🎁 Free Spins: <span id="freeSpins">0</span></div>
+    <div class="controls">
+      <button id="spinBtn" class="spin-btn"><i class="fas fa-sync"></i> Spin</button>
+      <button id="turboBtn" class="turbo-btn">⚡ Turbo</button>
+    </div>
+  </div>
+  <div class="slot-area">
+    <div class="slot-grid" id="slotGrid">
+      <div class="slot-card">?</div><div class="slot-card">?</div><div class="slot-card">?</div>
+      <div class="slot-card">?</div><div class="slot-card">?</div><div class="slot-card">?</div>
+      <div class="slot-card">?</div><div class="slot-card">?</div><div class="slot-card">?</div>
+    </div>
+    <div id="message" class="msg">ফলাফল দেখতে Spin চাপুন 🎰</div>
+    <div id="logBox" class="log-box"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAtqi7D6Pn6JOdrscG1gBbpaB2R3PA_3Fk",
+  authDomain: "srabonprogrammer-98739.firebaseapp.com",
+  databaseURL: "https://srabonprogrammer-98739-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "srabonprogrammer-98739",
+  storageBucket: "srabonprogrammer-98739.appspot.com",
+  messagingSenderId: "213761619015",
+  appId: "1:213761619015:web:YOUR_APP_ID"
+};
+
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+const auth = firebase.auth();
+
+const balanceEl = document.getElementById('balance');
+const freeEl = document.getElementById('freeSpins');
+const spinBtn = document.getElementById('spinBtn');
+const turboBtn = document.getElementById('turboBtn');
+const betInput = document.getElementById('betAmount');
+const messageEl = document.getElementById('message');
+const logBox = document.getElementById('logBox');
+const slots = Array.from(document.querySelectorAll('.slot-card'));
+const lines = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+let balance = 0;
+let freeSpins = 0;
+let freeSpinBet = 0;
+let turbo = false;
+let autoTurboInterval = null;
+const symbolProb = ["♦️","♦️","♦️","♠️","♠️","♥️","♣️","⭐","👑","🎲","🍀","💎"];
+
+auth.onAuthStateChanged(user => {
+  if(!user){
+    alert('আপনাকে লগইন করতে হবে...');
+    setTimeout(()=> window.location.href='UserLogin.html', 2000);
+    return;
+  }
+  startGame(user.uid);
+});
+
+function startGame(userId){
+  let firstSpin = false;
+
+  // Load user data
+  database.ref('users/'+userId).on('value', snap => {
+    const data = snap.val() || {};
+    balance = data.MainBalance || 0;
+    freeSpins = data.freeSpins || 0;
+    firstSpin = !data.firstSpinDone;
+    updateUI();
+  });
+
+  function updateUI(){
+    balanceEl.textContent = balance;
+    freeEl.textContent = freeSpins;
+  }
+
+  function canSpin(bet){
+    return freeSpins > 0 || bet <= balance;
+  }
+
+  function spinOnce(){
+    let bet = parseInt(betInput.value,10);
+    if(isNaN(bet) || bet < 10 || bet > 10000){
+      alert('বেট ১০ থেকে ১০,০০০ এর মধ্যে!');
+      return;
+    }
+    if(!canSpin(bet)){
+      alert('পর্যাপ্ত ব্যালেন্স নেই!');
+      return;
+    }
+    performSpin(bet);
+  }
+
+  spinBtn.addEventListener('click', spinOnce);
+
+  turboBtn.addEventListener('click', () => {
+    turbo = !turbo;
+    turboBtn.classList.toggle('active', turbo);
+    if(turbo) startAutoTurbo(); else stopAutoTurbo();
+  });
+
+  function startAutoTurbo(){
+    if(autoTurboInterval) clearInterval(autoTurboInterval);
+    autoTurboInterval = setInterval(() => { spinOnce(); }, 200);
+  }
+
+  function stopAutoTurbo(){
+    if(autoTurboInterval) clearInterval(autoTurboInterval);
+    autoTurboInterval = null;
+  }
+
+  function performSpin(inputBet){
+    spinBtn.disabled = true;
+    messageEl.textContent = "ঘোরানো হচ্ছে...";
+    slots.forEach(s => { s.classList.add('spinning'); s.textContent='❓'; });
+
+    let bet = inputBet;
+    let usingFree = freeSpins > 0;
+    if(usingFree){
+      bet = freeSpinBet || inputBet;
+      freeSpins--;
+      if(freeSpins === 0) freeSpinBet = 0;
+    } else {
+      balance -= bet;
+    }
+
+    // Spin results
+    const results = Array.from({length:9}, ()=> symbolProb[Math.floor(Math.random()*symbolProb.length)]);
+    const delays = turbo ? [100,150,200] : [900,1200,1500];
+    slots.forEach((slotEl, idx) => {
+      const col = idx % 3;
+      setTimeout(() => {
+        slotEl.classList.remove('spinning');
+        slotEl.textContent = results[idx];
+      }, delays[col]);
+    });
+
+    const maxDelay = Math.max(...delays) + 50;
+    setTimeout(() => { evaluateSpin(results, bet, usingFree); }, maxDelay + 50);
+  }
+
+  function evaluateSpin(results, bet, usingFree){
+    const matchedLines = [];
+    for(let line of lines){
+      const [a,b,c] = line;
+      if(results[a]===results[b] && results[b]===results[c]){
+        matchedLines.push({lineIdx: line, symbol: results[a]});
+      }
+    }
+
+    let payout = 0;
+    let msg = '';
+
+    if(firstSpin && !usingFree){
+      payout = Math.floor(bet * (0.5 + Math.random())); // 50%-100% small win
+      msg = `🎉 প্রথম স্পিন লাকি! +${payout} টাকা`;
+      firstSpin = false;
+      database.ref('users/'+userId).update({firstSpinDone:true});
+    } else {
+      if(matchedLines.length===0){
+        payout = 0;
+        msg = '❌ হেরে গেছেন';
+        if(Math.random() < 0.1){
+          freeSpins += 1;
+          msg += ' · 🎁 ১টি Free Spin পেয়েছেন';
+          freeSpinBet = bet;
+        }
+      } else if(matchedLines.length === 1){
+        payout = bet * 1.5;
+        msg = `✅ ১টি লাইন ম্যাচ! +${payout} টাকা`;
+      } else {
+        payout = bet * 2;
+        msg = `✅ ${matchedLines.length}টি লাইন ম্যাচ! +${payout} টাকা`;
+      }
+    }
+
+    // Jackpot rare chance
+    if(Math.random() < 0.00001){
+      payout = bet * 1000;
+      msg = `🎊 জ্যাকপট! +${payout} টাকা`;
+      triggerConfetti(200);
+    }
+
+    balance += payout;
+    updateUI();
+    messageEl.textContent = msg;
+    logBox.innerHTML = `Spin: Bet ${bet} | Win ${payout} | Free Spins ${freeSpins} | Balance ${balance}`;
+
+    // Firebase update
+    database.ref('users/'+userId+'/MainBalance').set(balance);
+    database.ref('users/'+userId+'/freeSpins').set(freeSpins);
+
+    spinBtn.disabled = false;
+  }
+
+  function triggerConfetti(count){
+    for(let i=0;i<count;i++){
+      const c = document.createElement('div');
+      c.classList.add('confetti');
+      c.style.left = Math.random() * window.innerWidth + 'px';
+      c.style.background = ['gold','#ff0','#f0f','#fa0','#fc0'][Math.floor(Math.random()*5)];
+      c.style.animationDuration = (1+Math.random())+'s';
+      document.body.appendChild(c);
+      setTimeout(()=> c.remove(), 2000);
+    }
+  }
+
+  updateUI();
+}
+</script>
+</body>
+</html>

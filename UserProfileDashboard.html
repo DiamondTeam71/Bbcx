@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Profile Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri','Poppins',sans-serif;font-weight:bold}
+body{display:flex;justify-content:center;align-items:center;height:100vh;background:linear-gradient(135deg,#ff9966,#ff5e62)}
+.container{width:420px;height:600px;background:#fff;padding:25px;margin:10px;border:4px solid black;border-radius:23px;box-shadow:0 8px 20px rgba(0,0,0,.2);overflow-y:auto;overflow-x:hidden}
+h2{text-align:center;margin-bottom:10px;color:#333;background:yellow;padding:3px;margin-left:25px;margin-right:25px;border-radius:15px;border:4px solid black}
+.profile-info{margin-bottom:15px;display:flex;align-items:center;border:3px solid black;padding:10px;border-radius:17px;background:#f9f9f9;transition:.3s;font-size:15px;min-height:45px}
+.profile-info:hover{background:#ffe5e0;transform:translateX(4px)}
+.profile-info i{font-size:18px;color:#ff5e62;margin-right:12px;min-width:25px;text-align:center}
+.profile-info span.value{flex:1;font-weight:600;color:#000;overflow-wrap:anywhere}
+.profile-info i.copy-icon{cursor:pointer;margin-left:10px;color:#555}
+.button-group{display:flex;gap:10px;margin-top:10px}
+.button-group button,.container>button{flex:1;padding:12px;font-size:15px;border-radius:17px;border:none;cursor:pointer;transition:.3s}
+.button-group button:nth-child(1){background:linear-gradient(135deg,red,blue);color:#fff}
+.button-group button:nth-child(2){background:linear-gradient(135deg,#f7971e,#ffd200);color:#333}
+.container>button:first-child{background:#ff6b6b;color:#fff}
+.container>button:last-child{background:#1dd1a1;color:#fff}
+.profile-pic{width:110px;height:110px;border-radius:50%;border:3px solid black;object-fit:cover;margin:0 auto 15px;display:block;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);display:none;justify-content:center;align-items:center}
+.modal-content{background:#fff;padding:20px;border-radius:21px;width:400px;max-width:90%;position:relative;border:4px solid black}
+.modal-content h3{text-align:center;margin-bottom:10px;color:#333;background:yellow;padding:3px;margin-left:25px;margin-right:25px;border-radius:15px;border:4px solid black}
+.close-btn{position:absolute;top:10px;right:15px;font-size:18px;color:#333;cursor:pointer}
+.edit-section .form-group{margin-bottom:12px;position:relative}
+.edit-section .form-group i.left-icon{position:absolute;top:50%;left:10px;transform:translateY(-50%);color:#ff5e62}
+.edit-section .form-group input,.edit-section .form-group select{width:100%;padding:10px 35px 10px 35px;border-radius:17px;border:3px solid black;font-size:14px}
+.edit-section .form-group .toggle-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;color:#999;font-size:16px}
+.edit-section .button-group button.save-btn{background:linear-gradient(135deg,#ff6b6b,#ff4757);color:#fff}
+.edit-section .button-group button.cancel-btn{background:linear-gradient(135deg,#576574,#2f3542);color:#fff}
+</style>
+</head>
+<body>
+<div class="container">
+  <h2><i class="fas fa-user-circle"></i> User Profile</h2>
+  <img src="haglu.png" alt="User Photo" class="profile-pic">
+
+  <!-- Main Balance -->
+  <div class="profile-info">
+    <i class="fa fa-wallet"></i>
+    <span id="pBalance" class="value">0 TK</span>
+    <i class="fas fa-eye toggle-eye" title="Show/Hide Balance" onclick="toggleBalance(this)"></i>
+  </div>
+
+  <div class="profile-info"><i class="fa fa-envelope"></i><span id="pEmail" class="value">চেন্জ করে নেন!</span></div>
+  <div class="profile-info"><i class="fa fa-user"></i><span id="pUsername" class="value">চেন্জ করে নেন!</span></div>
+  <div class="profile-info">
+    <i class="fa fa-id-card"></i>
+    <span id="pUid" class="value">চেন্জ করে নেন!</span>
+    <i class="fas fa-copy copy-icon" title="Copy UID" onclick="copyUid()"></i>
+  </div>
+  <div class="profile-info"><i class="fa fa-calendar"></i><span id="pDob" class="value">চেন্জ করে নেন!</span></div>
+  <div class="profile-info"><i class="fa fa-venus-mars"></i><span id="pGender" class="value">চেন্জ করে নেন!</span></div>
+  <div class="profile-info"><i class="fa fa-phone"></i><span id="pPhone" class="value">চেন্জ করে নেন!</span></div>
+
+  <!-- Buttons: Edit, Home, Logout -->
+  <div class="button-group">
+    <button style="border:3px solid black" onclick="openEditModal()"><i class="fas fa-edit"></i> Edit Profile</button>
+    <button style="border:3px solid black" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    <button style="border:3px solid black" onclick="gotoHome()"><i class="fas fa-home"></i> Home</button>
+    
+</div>
+<div style="text-align:center; margin-top:20px;">
+  <button style="border:3px solid black; padding: 15px; border-radius:15px; background:#ffe066; cursor:pointer;" onclick="gotoHomes()">
+    <i class="fas fa-coins"></i> Dep. & Withd.
+  </button>
+  <script>
+   function gotoHomes(){
+    window.location.href = "User.html"; // অথবা হোম পেজের লিংক
+}
+  </script>
+</div>
+  </div>
+<!-- Edit Modal -->
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeEditModal()">&times;</span>
+    <h3><i class="fas fa-pen-alt"></i> Edit Profile</h3>
+    <div class="edit-section">
+      <div class="form-group"><i class="fa fa-user left-icon"></i><input type="text" id="newUsername" placeholder="New Username"></div>
+      <div class="form-group"><i class="fa fa-calendar left-icon"></i><input type="date" id="newDob"></div>
+      <div class="form-group"><i class="fa fa-venus-mars left-icon"></i>
+        <select id="newGender">
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group"><i class="fa fa-lock left-icon"></i><input type="password" id="oldPassword" placeholder="Old Password"><i class="fa fa-eye toggle-eye" onclick="togglePassword('oldPassword',this)"></i></div>
+      <div class="form-group"><i class="fa fa-lock left-icon"></i><input type="password" id="newPassword" placeholder="New Password"><i class="fa fa-eye toggle-eye" onclick="togglePassword('newPassword',this)"></i></div>
+      <div class="form-group"><i class="fa fa-lock left-icon"></i><input type="password" id="confirmPassword" placeholder="Confirm Password"><i class="fa fa-eye toggle-eye" onclick="togglePassword('confirmPassword',this)"></i></div>
+      <div class="button-group">
+        <button class="save-btn" onclick="saveChanges()"><i class="fas fa-save"></i> Save Changes</button>
+        <button class="cancel-btn" onclick="closeEditModal()"><i class="fas fa-times"></i> Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+const firebaseConfig={
+  apiKey:"AIzaSyAtqi7D6Pn6JOdrscG1gBbpaB2R3PA_3Fk",
+  authDomain:"srabonprogrammer-98739.firebaseapp.com",
+  databaseURL:"https://srabonprogrammer-98739-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"srabonprogrammer-98739",
+  storageBucket:"srabonprogrammer-98739.appspot.com",
+  messagingSenderId:"213761619015",
+  appId:"1:213761619015:web:YOUR_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+
+// ==================== USER STATE ====================
+auth.onAuthStateChanged(async user=>{
+  if(!user){window.location.href="UserLogin.html";return}  
+  // যদি নতুন ইউজার হয় তাহলে ডিফল্ট ডাটা সেভ
+  const userRef = db.ref("users/"+user.uid);
+  const snap = await userRef.once("value");
+  if(!snap.exists()){
+    await userRef.set({
+      email: user.email,
+      username: "New User",
+      dob: "Not Set",
+      gender: "Not Set",
+      phone: "Not Set",
+      MainBalance: 0
+    });
+  }
+
+  // এখন ডাটা লোড করো
+  const d = (snap.val() || {});
+  document.getElementById("pEmail").innerText    = d.email    ?? "Not Set";
+  document.getElementById("pUsername").innerText = d.username ?? "Not Set";
+  document.getElementById("pUid").innerText      = user.uid;
+  document.getElementById("pDob").innerText      = d.dob      ?? "Not Set";
+  document.getElementById("pGender").innerText   = d.gender   ?? "Not Set";
+  document.getElementById("pPhone").innerText    = d.phone    ?? "Not Set";
+  document.getElementById("pBalance").innerText  = (d.MainBalance ?? 0) + " TK";
+});
+
+// ==================== FUNCTIONS ====================
+function openEditModal(){document.getElementById("editModal").style.display="flex"}
+function closeEditModal(){document.getElementById("editModal").style.display="none"}
+
+function togglePassword(id,icon){
+  let i=document.getElementById(id);
+  if(i.type==="password"){i.type="text"; icon.classList.replace("fa-eye","fa-eye-slash");}
+  else{i.type="password"; icon.classList.replace("fa-eye-slash","fa-eye");}
+}
+
+function toggleBalance(icon){
+  let balanceSpan=document.getElementById("pBalance");
+  if(icon.classList.contains("fa-eye")){
+    balanceSpan.innerText = "**** TK";
+    icon.classList.replace("fa-eye","fa-eye-slash");
+  }else{
+    const user=auth.currentUser;
+    if(user){
+      db.ref("users/"+user.uid+"/MainBalance").once("value").then(snap=>{
+        balanceSpan.innerText = (snap.val() ?? 0)+" TK";
+      });
+    }
+    icon.classList.replace("fa-eye-slash","fa-eye");
+  }
+}
+
+function logoutUser(){auth.signOut().then(()=>{window.location.href="UserLogin.html"})}
+function gotoHome(){window.location.href="index.html"}
+
+async function saveChanges(){
+  const user=auth.currentUser
+  const oldPass=document.getElementById("oldPassword").value
+  const newPass=document.getElementById("newPassword").value
+  const confirmPass=document.getElementById("confirmPassword").value
+  const newUsername=document.getElementById("newUsername").value.trim()
+  const newDob=document.getElementById("newDob").value
+  const newGender=document.getElementById("newGender").value
+
+  try{
+    // শুধু password change করলে re-auth দরকার
+    if(newPass || confirmPass){
+      if(!oldPass){alert("Enter old password");return}
+      if(newPass!==confirmPass){alert("Passwords do not match");return}
+      const cred=firebase.auth.EmailAuthProvider.credential(user.email,oldPass)
+      await user.reauthenticateWithCredential(cred)
+      await user.updatePassword(newPass)
+    }
+
+    let updates={}
+    if(newUsername){updates.username=newUsername}
+    if(newDob){updates.dob=newDob}
+    if(newGender){updates.gender=newGender}
+
+    if(Object.keys(updates).length>0){await db.ref("users/"+user.uid).update(updates)}
+    alert("Changes saved")
+    closeEditModal()
+    location.reload()
+  }catch(e){alert(e.message)}
+}
+
+
+function copyUid(){
+  const uidText = document.getElementById("pUid").innerText;
+  navigator.clipboard.writeText(uidText).then(()=>{alert("UID copied to clipboard!");}).catch(err=>{alert("Failed: "+err);});
+}
+
+window.onclick=e=>{
+  if(e.target==document.getElementById("editModal")) closeEditModal()
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>লাইভ কালার চুজ গেম</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',sans-serif;font-weight:bold;}
+body{background:linear-gradient(135deg,#f5f5f5,#e0e0e0);min-height:100vh;}
+header{background:red;color:white;text-align:center;padding:20px;font-size:28px;font-weight:700;border-bottom:5px solid black;box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+.game-wrap{max-width:950px;margin:20px auto;padding:25px;background:rgba(255,255,255,0.98);border-radius:25px;border:5px solid #000;box-shadow:0 10px 25px rgba(0,0,0,0.4);}
+.info{padding:15px;margin-bottom:15px;border:3px solid #000;border-radius:15px;background:#fff;font-size:20px;box-shadow:0 5px 15px rgba(0,0,0,0.2);}
+.balance{font-size:22px;font-weight:700;}
+.colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:15px;margin-top:15px;}
+.color-card{padding:35px;border-radius:15px;text-align:center;font-size:24px;color:#fff;cursor:pointer;font-weight:bold;transition:0.3s;border:4px solid #000;box-shadow:0 8px 20px rgba(0,0,0,0.4);}
+.color-card:hover{transform:scale(1.05);box-shadow:0 12px 25px rgba(0,0,0,0.5);}
+.color-card.disabled{opacity:0.5;cursor:not-allowed;transform:none;box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+.msg{margin-top:20px;padding:15px;border-radius:15px;border:3px solid #000;background:#fdf6e3;font-size:18px;text-align:center;transition:0.3s;box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+.timer{margin-top:15px;font-size:20px;padding:12px;border:3px solid #000;border-radius:15px;background:#fff;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+.history-box{margin-top:25px;padding:20px;border:3px solid #000;border-radius:15px;background:#fff;max-height:250px;overflow-y:auto;box-shadow:0 5px 15px rgba(0,0,0,0.2);}
+.history-box h3{margin-bottom:15px;font-size:22px;color:#d33;}
+.history-box ul{list-style:none;}
+.history-box li{padding:8px 0;border-bottom:1px solid #ddd;font-size:17px;}
+
+/* Popup Styling */
+.popup-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;visibility:hidden;opacity:0;transition:0.3s;z-index:999;}
+.popup-overlay.active{visibility:visible;opacity:1;}
+.popup-card{background:#fff;padding:35px 50px;border-radius:25px;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,0.6);border:5px solid #000;transform:scale(0.8);transition:0.3s;}
+.popup-card.active{transform:scale(1);}
+.popup-card h2{font-size:36px;margin-bottom:25px;}
+.popup-card p{font-size:26px;margin-bottom:20px;}
+.popup-card button{padding:12px 30px;font-size:20px;border:none;border-radius:15px;background:#000;color:#fff;cursor:pointer;transition:0.3s;box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+.popup-card button:hover{background:#444;transform:scale(1.05);}
+</style>
+</head>
+<body>
+<header><i class="fas fa-palette"></i> লাইভ কালার চুজ গেম</header>
+<div class="game-wrap">
+  <div class="info balance">💰 ব্যালেন্স: <span id="balance">0</span> টাকা</div>
+  <div class="info">🎯 বেট (১০ - ১০,০০০): <input type="number" id="betAmount" min="10" max="10000" value="10" /></div>
+  <div class="timer">⏳ বাকি সময়: <span id="timeLeft">--:--</span></div>
+  <div class="colors">
+    <div class="color-card" data-color="red" style="background:red;">Red</div>
+    <div class="color-card" data-color="blue" style="background:blue;">Blue</div>
+    <div class="color-card" data-color="green" style="background:green;">Green</div>
+    <div class="color-card" data-color="yellow" style="background:gold;">Yellow</div>
+    <div class="color-card" data-color="purple" style="background:purple;">Purple</div>
+    <div class="color-card" data-color="orange" style="background:orange;">Orange</div>
+    <div class="color-card" data-color="pink" style="background:pink;color:black;">Pink</div>
+    <div class="color-card" data-color="cyan" style="background:cyan;color:black;">Cyan</div>
+    <div class="color-card" data-color="lime" style="background:lime;color:black;">Lime</div>
+  </div>
+  <div class="msg" id="message">রাউন্ড শুরু হওয়ার জন্য অপেক্ষা করুন...</div>
+
+  <div class="history-box">
+    <h3>🕒 ২৪ ঘণ্টার হিসাব</h3>
+    <ul id="historyList">
+      <!-- History Items -->
+    </ul>
+  </div>
+</div>
+
+<!-- Popup -->
+<div class="popup-overlay" id="popup">
+  <div class="popup-card" id="popupCard">
+    <h2 id="popupTitle">🎉 জিতেছেন!</h2>
+    <p id="popupText">আপনি 0 টাকা জিতেছেন!</p>
+    <button onclick="closePopup()">ঠিক আছে</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script>
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyAtqi7D6Pn6JOdrscG1gBbpaB2R3PA_3Fk",
+  authDomain: "srabonprogrammer-98739.firebaseapp.com",
+  databaseURL: "https://srabonprogrammer-98739-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "srabonprogrammer-98739",
+  storageBucket: "srabonprogrammer-98739.appspot.com",
+  messagingSenderId: "213761619015",
+  appId: "1:213761619015:web:YOUR_APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const database = firebase.database();
+const auth = firebase.auth();
+
+// Elements
+const balanceEl = document.getElementById('balance');
+const betInput = document.getElementById('betAmount');
+const messageEl = document.getElementById('message');
+const timeLeftEl = document.getElementById('timeLeft');
+const colorCards = Array.from(document.querySelectorAll('.color-card'));
+const popupOverlay = document.getElementById('popup');
+const popupTitle = document.getElementById('popupTitle');
+const popupText = document.getElementById('popupText');
+const historyList = document.getElementById('historyList');
+
+let balance = 0;
+let roundActive = false;
+let roundEndTime = 0;
+let hasBet = false;
+let currentBet = null;
+
+auth.onAuthStateChanged(user=>{
+  if(!user){ alert('আপনাকে লগইন করতে হবে'); setTimeout(()=>window.location.href='UserLogin.html',2000); return; }
+  startGame(user.uid);
+});
+
+function startGame(userId){
+  // ব্যালেন্স লোড
+  database.ref('users/'+userId).on('value', snap=>{
+    const data = snap.val() || {};
+    balance = data.MainBalance || 0;
+    updateUI();
+  });
+
+  // ২৪ ঘণ্টার হিসাব লোড
+  loadHistory(userId);
+
+  // লাইভ রাউন্ড
+  database.ref('liveRound').on('value', snap=>{
+    const data = snap.val();
+    if(data && data.active){
+      roundActive = true;
+      roundEndTime = data.endTime;
+      messageEl.textContent = "রাউন্ড চলমান, বেট দিন!";
+      enableBets(true);
+
+      // চেক ইউজার আগে বেট দিয়েছে কিনা
+      database.ref('liveRound/bets/'+userId).once('value').then(snap=>{
+        const betData = snap.val();
+        if(betData){
+          hasBet = true;
+          currentBet = betData;
+          messageEl.textContent = `আপনি ইতিমধ্যেই ${betData.color} এ ${betData.bet} টাকা বেট দিয়েছেন!`;
+          enableBets(false);
+        } else {
+          hasBet = false;
+          currentBet = null;
+        }
+      });
+
+      startTimer(data.endTime);
+    } else {
+      roundActive = false;
+      messageEl.textContent = "পরবর্তী রাউন্ডের জন্য অপেক্ষা করুন...";
+      enableBets(false);
+      timeLeftEl.textContent = "--:--";
+      hasBet = false;
+      currentBet = null;
+    }
+
+    // বিজয়ী ঘোষণা
+    if(data && data.winnerColor){
+      const winner = data.winnerColor;
+      const multiplier = data.multiplier || 1;
+      checkResults(winner, multiplier, userId);
+    }
+  });
+}
+
+function updateUI(){ balanceEl.textContent = balance; }
+
+function enableBets(state){
+  colorCards.forEach(c=>{ c.classList.toggle('disabled',!state); });
+  betInput.disabled = !state;
+}
+
+colorCards.forEach(card=>{
+  card.addEventListener('click',()=>{
+    if(!roundActive) return;
+    if(hasBet){ alert('আপনি ইতিমধ্যেই বেট দিয়েছেন!'); return; }
+
+    const bet = parseInt(betInput.value,10);
+    if(isNaN(bet)||bet<10||bet>10000){ alert('বেট ১০ - ১০,০০০ মধ্যে!'); return; }
+    if(bet>balance){ alert('পর্যাপ্ত ব্যালেন্স নেই!'); return; }
+
+    const color = card.dataset.color;
+    const userId = auth.currentUser.uid;
+
+    database.ref('liveRound/bets/'+userId).set({color,bet}).then(()=>{
+      balance -= bet;
+      database.ref('users/'+userId+'/MainBalance').set(balance);
+      updateUI();
+      messageEl.textContent = `আপনি ${color} তে ${bet} টাকা বেট দিয়েছেন!`;
+      hasBet = true;
+      currentBet = {color, bet};
+      enableBets(false);
+    });
+  });
+});
+
+function startTimer(endTime){
+  clearInterval(window.roundTimer);
+  window.roundTimer = setInterval(()=>{
+    const now = Date.now();
+    let diff = Math.floor((endTime - now)/1000);
+    if(diff<0){ clearInterval(window.roundTimer); timeLeftEl.textContent="00:00"; return; }
+    const min = String(Math.floor(diff/60)).padStart(2,'0');
+    const sec = String(diff%60).padStart(2,'0');
+    timeLeftEl.textContent = `${min}:${sec}`;
+  },500);
+}
+
+function checkResults(winnerColor, multiplier, userId){
+  database.ref('liveRound/bets/'+userId).once('value').then(snap=>{
+    const betData = snap.val();
+    if(betData){
+      let resultText = '';
+      let amount = 0;
+      if(betData.color===winnerColor){
+        amount = Math.floor(betData.bet * multiplier);
+        balance += amount;
+        resultText = `আপনি ${amount} টাকা জিতেছেন!`;
+        showPopup(true, amount);
+      } else {
+        amount = betData.bet;
+        resultText = `আপনি ${amount} টাকা হারেছেন!`;
+        showPopup(false, amount);
+      }
+      updateUI();
+
+      // হিসাব সংরক্ষণ
+      saveHistory(userId, betData.color, betData.bet, winnerColor, multiplier);
+
+      database.ref('users/'+userId+'/MainBalance').set(balance);
+    }
+  });
+  enableBets(false);
+}
+
+function showPopup(win, amount){
+  popupTitle.textContent = win ? "🎉 জিতেছেন!" : "❌ হেরেছেন!";
+  popupTitle.style.color = win ? "green" : "red";
+  popupText.textContent = win ? `আপনি ${amount} টাকা জিতেছেন!` : `আপনি ${amount} টাকা হারেছেন!`;
+  popupOverlay.classList.add('active');
+  document.getElementById('popupCard').classList.add('active');
+}
+
+function closePopup(){
+  popupOverlay.classList.remove('active');
+  document.getElementById('popupCard').classList.remove('active');
+}
+
+// ২৪ ঘণ্টার হিসাব
+function saveHistory(userId, betColor, betAmount, winnerColor, multiplier){
+  const timestamp = Date.now();
+  const result = betColor===winnerColor ? 'জিতেছেন' : 'হারেছেন';
+  const record = {timestamp, betColor, betAmount, winnerColor, multiplier, result};
+  const historyRef = database.ref('users/'+userId+'/history24h');
+  historyRef.push(record);
+  loadHistory(userId);
+}
+
+function loadHistory(userId){
+  database.ref('users/'+userId+'/history24h').orderByChild('timestamp').limitToLast(50).once('value').then(snap=>{
+    const val = snap.val() || {};
+    const arr = Object.values(val).sort((a,b)=>b.timestamp - a.timestamp);
+    historyList.innerHTML = '';
+    arr.forEach(h=>{
+      const date = new Date(h.timestamp).toLocaleString();
+      const li = document.createElement('li');
+      li.textContent = `[${date}] ${h.result}: বেট ${h.betColor} (${h.betAmount} টাকা), বিজয়ী ${h.winnerColor}`;
+      historyList.appendChild(li);
+    });
+  });
+}
+</script>
+</body>
+</html>
