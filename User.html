@@ -59,15 +59,26 @@ h2{text-align:center;margin-bottom:15px;color:#333;background:yellow;padding:5px
 
 <!-- Deposit Modal -->
 <div class="modal" id="depositModal">
-<div class="modal-content">
-<span class="close-btn" onclick="closeDepositModal()">&times;</span>
-<h3><i class="fas fa-plus-circle"></i> Deposit</h3>
-<input type="text" id="depositPhone" disabled>
-<input type="number" id="depositAmount" placeholder="Amount 200-25000">
-<input type="text" id="trxId" placeholder="Trx ID">
-<button class="deposit-action" onclick="submitDeposit()"><i class="fas fa-paper-plane"></i> Submit</button>
-<button class="copy-btn" onclick="copyDepositNumber()"><i class="fas fa-copy"></i> Copy Number</button>
-</div>
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeDepositModal()">&times;</span>
+    <h3><i class="fas fa-plus-circle"></i> Deposit</h3>
+
+    <label>Admin Bkash (Send Money)</label>
+    <div style="display:flex;align-items:center;gap:5px;">
+      <input type="text" id="depositBkash" value="01721146871" disabled>
+      <button class="copy-btn" onclick="copyDepositNumber('depositBkash')"><i class="fas fa-copy"></i></button>
+    </div>
+
+    <label style="margin-top:10px;">Admin Nagad (Send Money)</label>
+    <div style="display:flex;align-items:center;gap:5px;">
+      <input type="text" id="depositNagad" value="01330250254" disabled>
+      <button class="copy-btn" onclick="copyDepositNumber('depositNagad')"><i class="fas fa-copy"></i></button>
+    </div>
+
+    <input type="number" id="depositAmount" placeholder="Amount 200-25000" style="margin-top:10px;">
+    <input type="text" id="trxId" placeholder="Trx ID">
+    <button class="deposit-action" onclick="submitDeposit()"><i class="fas fa-paper-plane"></i> Submit</button>
+  </div>
 </div>
 
 <!-- Withdraw Modal -->
@@ -75,11 +86,9 @@ h2{text-align:center;margin-bottom:15px;color:#333;background:yellow;padding:5px
 <div class="modal-content">
 <span class="close-btn" onclick="closeWithdrawModal()">&times;</span>
 <h3><i class="fas fa-minus-circle"></i> Withdraw</h3>
-<input type="text" id="withdrawPhone" placeholder="Enter your Bkash number">
+<input type="text" id="withdrawPhone" placeholder="Enter your Bkash/Nagad number">
 <input type="number" id="withdrawAmount" placeholder="Amount 1000-25000">
 <button class="withdraw-action" onclick="submitWithdraw()"><i class="fas fa-paper-plane"></i> Submit</button>
-<button class="copy-btn" onclick="copyWithdrawNumber()"><i class="fas fa-copy"></i> Copy Number</button>
-<a href="https://t.me/Red_Chilii_bot/app?startapp=7115822283">baal</a>
 </div>
 </div>
 
@@ -126,7 +135,6 @@ auth.onAuthStateChanged(user=>{
         let d = snap.val()||{};
         document.getElementById("pBalance").innerText = (d.MainBalance||0)+" TK";
         document.getElementById("pPhone").innerText = d.phone||"Not Set";
-        document.getElementById("depositPhone").value = "Admin Bkash: 017XXXXXXXX";
         document.getElementById("withdrawPhone").value = d.phone||"";
     });
 });
@@ -148,9 +156,15 @@ function toggleBalance(icon){
     }
 }
 
-function copyNumber(){navigator.clipboard.writeText(document.getElementById("pPhone").innerText);alert("Copied!")}
-function copyDepositNumber(){navigator.clipboard.writeText(document.getElementById("depositPhone").value);alert("Copied!")}
-function copyWithdrawNumber(){navigator.clipboard.writeText(document.getElementById("withdrawPhone").value);alert("Copied!")}
+function copyNumber(){
+  navigator.clipboard.writeText(document.getElementById("pPhone").innerText);
+  alert("Copied!");
+}
+function copyDepositNumber(id){
+  let num = document.getElementById(id).value;
+  navigator.clipboard.writeText(num);
+  alert("Copied: " + num);
+}
 
 function openDepositModal(){document.getElementById("depositModal").style.display="flex"}
 function closeDepositModal(){document.getElementById("depositModal").style.display="none"}
@@ -170,7 +184,7 @@ async function submitDeposit(){
         uid:user.uid,
         type:"Deposit",
         amount:amt,
-        phone:document.getElementById("depositPhone").value,
+        phone:"Admin Number",
         trxId:trx,
         status:"Pending",
         timestamp:Date.now()
@@ -192,7 +206,7 @@ async function submitWithdraw(){
     const amt=parseInt(document.getElementById("withdrawAmount").value);
     const phone=document.getElementById("withdrawPhone").value.trim();
     if(!amt||amt<1000||amt>25000){alert("Amount must be 1000-25000");return;}
-    if(!phone){alert("Enter your Bkash number");return;}
+    if(!phone){alert("Enter your Bkash/Nagad number");return;}
     const user=auth.currentUser;
     const userRef = db.ref("users/"+user.uid);
     const snap = await userRef.once("value");
